@@ -2,7 +2,29 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.6.0] - 2026-11-24
+## [2.6.2] - 2026-11-30
+
+ComfyPanel v2.6.2
+
+• Windows Client CORS & Webview Compatibility:
+  - Added `http://tauri.localhost` and `https://tauri.localhost` to `comfypanel_api.py` CORS origin whitelist so Windows desktop clients can connect without `--enable-cors-header`.
+  - Fixed local `file://` image path resolution in `history.js`, `preview_manager.js`, and `renderer.js`, and isolated `turbo_bridge.js` / `photocraft_sdk.js` by host environment.
+
+• Windows 端跨域与前端兼容优化：
+  - 在 `comfypanel_api.py` 跨域白名单中放行 `http://tauri.localhost` 与 `https://tauri.localhost`，无需开启 `--enable-cors-header` 即可直连本地 ComfyUI。
+  - 修复 `history.js`、`preview_manager.js` 与 `renderer.js` 中的本地 `file://` 图片路径解析，并按宿主环境隔离 `turbo_bridge.js` 与 `photocraft_sdk.js`。
+
+## [2.6.1] - 2026-11-26
+
+ComfyPanel v2.6.1
+
+• BizyAir ModelZoo Dynamic Pricing:
+  - Migrated BizyAir ModelZoo pricing to the official dynamic `indicative_price` API and removed legacy static price table code.
+
+• BizyAir ModelZoo 动态计价：
+  - 将 BizyAir ModelZoo 计价迁移至官方动态 `indicative_price` 接口，并彻底移除旧版静态价格表代码。
+
+## [2.6.0] - 2026-11-26
 
 ComfyPanel v2.6.0
 

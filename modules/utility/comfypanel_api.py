@@ -70,6 +70,8 @@ async def _uxp_file_origin_middleware(request: web.Request, handler) -> web.Resp
         or origin.startswith("http://127.0.0.1:")
         or origin.startswith("http://localhost:")
         or origin.startswith("tauri://")
+        or origin == "http://tauri.localhost"
+        or origin == "https://tauri.localhost"
     )
     if not is_allowed:
         return await handler(request)
@@ -539,7 +541,7 @@ async def get_builtin_workflows(request):
     except Exception as e:
         return web.json_response({"success": False, "error": str(e)}, status=500)
 
-@PromptServer.instance.routes.post("/comfypanel/runninghub/proxy")
+@PromptServer.instance.routes.post("/comfypanel/proxy")
 async def runninghub_proxy(request):
     try:
         body = await request.json()
@@ -551,8 +553,9 @@ async def runninghub_proxy(request):
         if not base_url:
             return web.json_response({"success": False, "error": "Missing baseUrl"}, status=400)
 
-        if not _is_allowed_rh_host(base_url):
-            return web.json_response({"success": False, "error": "Forbidden: Proxy target must be an official RunningHub host."}, status=403)
+        is_bizyair = base_url.startswith("https://www.bizyair.ai") or base_url.startswith("https://api.bizyair.ai") or base_url.startswith("https://meta.bizyair.ai")
+        if not _is_allowed_rh_host(base_url) and not is_bizyair:
+            return web.json_response({"success": False, "error": "Forbidden: Proxy target must be an official RunningHub or BizyAir host."}, status=403)
 
         if not endpoint.startswith('/'):
             endpoint = '/' + endpoint
