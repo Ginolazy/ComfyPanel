@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.2] - 2026-12-04
+
+ComfyPanel v2.6.2
+
+• Multimodal Prompt Enhancement (`enhance-to-en`) Optimization:
+  - Improved selection recognition accuracy for prompt enhancement, preventing selection masks from being misinterpreted as red objects or "red area" in generated prompts while keeping the preview UI unchanged.
+
+• Selection Layer Mask Setting on Placement:
+  - Changed placing results with an active selection to not add a layer mask by default, and added the **Auto-Add Layer Mask from Selection** toggle in Global Settings (aligned across both PhotoCraft and Photoshop UXP).
+
+• 多模态提示词增强（`enhance-to-en`）优化：
+  - 优化了局部选区增强的识别准确度，避免生成结果受蒙版颜色干扰而出现“红色区域”或误判物体颜色，同时保持预览框显示不变。
+
+• 选区插回图层蒙版设置：
+  - 将有选区时插回结果改为默认不自动添加图层蒙版，并在全局设置中新增「有选区时添加图层蒙版」开关（PhotoCraft 与 Photoshop UXP 双端对齐）。
+
 ## [2.6.1] - 2026-11-30
 
 ComfyPanel v2.6.1
