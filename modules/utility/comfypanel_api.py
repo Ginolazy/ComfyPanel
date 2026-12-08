@@ -1035,12 +1035,12 @@ async def runninghub_upload_workflow(request):
 
 _ext_browser_ws = None
 _ext_embedded_ws = None
-_ext_uxp_ws = None
+_ext_panel_ws = None
 _ext_active_workflow = {"name": "", "toolId": "", "alive": False}
 
 @PromptServer.instance.routes.get("/comfypanel/ws/ext_bridge")
 async def comfypanel_ws_ext_bridge(request):
-    global _ext_browser_ws, _ext_embedded_ws, _ext_uxp_ws, _ext_active_workflow
+    global _ext_browser_ws, _ext_embedded_ws, _ext_panel_ws, _ext_active_workflow
 
     ws = web.WebSocketResponse(heartbeat=30.0)
     await ws.prepare(request)
@@ -1055,9 +1055,9 @@ async def comfypanel_ws_ext_bridge(request):
         _ext_browser_ws = ws
         _ext_active_workflow["alive"] = True
 
-        if _ext_uxp_ws and not _ext_uxp_ws.closed:
+        if _ext_panel_ws and not _ext_panel_ws.closed:
             try:
-                await _ext_uxp_ws.send_json({
+                await _ext_panel_ws.send_json({
                     "type": "EXT_BROWSER_STATUS",
                     "alive": True,
                     "workflow": _ext_active_workflow
@@ -1067,8 +1067,9 @@ async def comfypanel_ws_ext_bridge(request):
     elif role == "embedded":
         _ext_embedded_ws = ws
     else:
-        _ext_uxp_ws = ws
-        logging.info("[ComfyPanel ExtBridge] UXP client connected")
+        _ext_panel_ws = ws
+        client = request.query.get("client", "Panel")
+        logging.info(f"[ComfyPanel ExtBridge] {client} client connected")
 
         await ws.send_json({
             "type": "EXT_BROWSER_STATUS",
@@ -1092,9 +1093,9 @@ async def comfypanel_ws_ext_bridge(request):
                         "toolId": payload.get("toolId", ""),
                         "alive": True
                     }
-                    if _ext_uxp_ws and not _ext_uxp_ws.closed:
+                    if _ext_panel_ws and not _ext_panel_ws.closed:
                         try:
-                            await _ext_uxp_ws.send_json({
+                            await _ext_panel_ws.send_json({
                                 "type": "EXT_BROWSER_STATUS",
                                 "alive": True,
                                 "workflow": _ext_active_workflow
@@ -1102,7 +1103,7 @@ async def comfypanel_ws_ext_bridge(request):
                         except Exception:
                             pass
 
-                elif role == "uxp":
+                elif role == "panel":
                     target_role = payload.get("bridgeTarget")
 
                     if target_role == "external" and _ext_browser_ws and not _ext_browser_ws.closed:
@@ -1120,24 +1121,13 @@ async def comfypanel_ws_ext_bridge(request):
                             await _ext_browser_ws.send_str(msg.data)
                         except Exception:
                             pass
-                elif role == "browser" and _ext_uxp_ws and not _ext_uxp_ws.closed:
+                elif role in ("browser", "embedded") and _ext_panel_ws and not _ext_panel_ws.closed:
                     try:
-
                         if isinstance(payload, dict):
-                            payload["_bridgeSource"] = "external"
-                            await _ext_uxp_ws.send_json(payload)
+                            payload["_bridgeSource"] = "external" if role == "browser" else "embedded"
+                            await _ext_panel_ws.send_json(payload)
                         else:
-                            await _ext_uxp_ws.send_str(msg.data)
-                    except Exception:
-                        pass
-                elif role == "embedded" and _ext_uxp_ws and not _ext_uxp_ws.closed:
-                    try:
-
-                        if isinstance(payload, dict):
-                            payload["_bridgeSource"] = "embedded"
-                            await _ext_uxp_ws.send_json(payload)
-                        else:
-                            await _ext_uxp_ws.send_str(msg.data)
+                            await _ext_panel_ws.send_str(msg.data)
                     except Exception:
                         pass
 
@@ -1147,9 +1137,9 @@ async def comfypanel_ws_ext_bridge(request):
         if role == "browser" and _ext_browser_ws == ws:
             _ext_browser_ws = None
             _ext_active_workflow["alive"] = False
-            if _ext_uxp_ws and not _ext_uxp_ws.closed:
+            if _ext_panel_ws and not _ext_panel_ws.closed:
                 try:
-                    await _ext_uxp_ws.send_json({
+                    await _ext_panel_ws.send_json({
                         "type": "EXT_BROWSER_STATUS",
                         "alive": False,
                         "workflow": {"name": "", "toolId": "", "alive": False}
@@ -1158,7 +1148,7 @@ async def comfypanel_ws_ext_bridge(request):
                     pass
         elif role == "embedded" and _ext_embedded_ws == ws:
             _ext_embedded_ws = None
-        elif role == "uxp" and _ext_uxp_ws == ws:
-            _ext_uxp_ws = None
+        elif role == "panel" and _ext_panel_ws == ws:
+            _ext_panel_ws = None
 
     return ws
