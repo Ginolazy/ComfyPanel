@@ -2,6 +2,22 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.3] - 2026-12-12
+
+ComfyPanel v2.6.3
+
+• ModelZoo PDF Upload:
+  - Added PDF upload slot (`LoadPdf`) for RunningHub (`pdfUrl`) and BizyAir (`pdf_url`) in Smart-Loader.
+
+• RunningHub Price V2 Fix:
+  - Prioritized `fieldKey` in `getParamApiKey`, fixing missing parameter keys during Price V2 calculation.
+
+• ModelZoo PDF 文件上传：
+  - 为 RunningHub（`pdfUrl`）和 BizyAir（`pdf_url`）接入 PDF 上传槽位。
+
+• RunningHub 计价修复：
+  - 修复 `getParamApiKey` 优先使用 `fieldKey`，解决 Price V2 计价缺少参数字段的问题。
+
 ## [2.6.2] - 2026-12-04
 
 ComfyPanel v2.6.2

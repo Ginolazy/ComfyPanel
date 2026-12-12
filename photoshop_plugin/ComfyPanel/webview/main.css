@@ -1510,9 +1510,10 @@ input:focus {
     display: block !important;
 }
 
-/* 3. AUDIO Mode (.is-audio) */
+/* 3. AUDIO & PDF Mode (.is-audio, .is-pdf) */
 .media-preview-box.is-audio .preview-audio-placeholder,
-.media-preview-box.is-audio .media-controls-overlay {
+.media-preview-box.is-audio .media-controls-overlay,
+.media-preview-box.is-pdf .media-controls-overlay {
     display: flex !important;
 }
 
