@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [2.6.4] - 2026-12-13
+## [2.6.4] - 2026-12-14
 
 ComfyPanel v2.6.4
 
@@ -12,11 +12,17 @@ ComfyPanel v2.6.4
 • RunningHub ModelZoo & Startup Optimization:
   - Optimized ModelZoo loading and startup network sync, and fixed OpenAPI v2 parameter mapping (`imageUrls`, `maskUrl`, `enableImageSearch`).
 
+• RunningHub Billing Priority & Fallback:
+  - Defaulted WebApp execution to Wallet First (`Shared API Key`), added a `Points First (Personal API Key)` toggle in settings, and added bidirectional fallback retry using the alternate API key on `821` or `errorCode: 605`.
+
 • Nano Banana 3 支持：
   - 接入 `gemini-nano-banana-3`（设为默认模型，支持 `Auto`–`8K` 分辨率、`Background` 与 `Task` 参数），并打通 NanoBanana、BizyAir 与 RunningHub 的选区自动遮罩提交。
 
 • RunningHub ModelZoo 与启动优化：
   - 优化了 ModelZoo 加载及启动网络同步逻辑，并修复了 OpenAPI v2 下 `imageUrls`、`maskUrl` 与 `enableImageSearch` 的参数映射问题。
+
+• RunningHub 扣费优先策略与自动回退：
+  - WebApp 默认优先使用钱包（`Shared API Key`），在设置中新增「积分优先（个人 API Key）」开关，并在余额/积分不足返回 `821` 或节点运行报错 `errorCode: 605` 时自动切换另一把 API Key 回退重试。
 
 ## [2.6.3] - 2026-12-12
 
