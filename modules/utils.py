@@ -675,14 +675,48 @@ class ImageMask_Composite(SaveImage):
         send_preview_event(unique_id_str, frontend_data, "preview")
         return {"ui": frontend_data, "result": (result,)}
 
+import torch
+
+class isMask:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "mask": ("MASK",),
+                "threshold": ("FLOAT", {"default": 0.01, "min": 0.0, "max": 1.0, "step": 0.01, "round": False}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE", "MASK")
+    RETURN_NAMES = ("image", "mask")
+    FUNCTION = "convert"
+    CATEGORY = "ComfyPanel/Utils"
+    DESCRIPTION = (
+        "Converts a MASK to IMAGE and MASK only when valid pixels exceed the threshold. "
+        "Outputs None when the mask is empty or below threshold (such as Load Image's default 64x64 blank mask)"
+    )
+
+    def convert(self, mask, threshold=0.01):
+        if mask is None or mask.numel() == 0:
+            return (None, None)
+
+        if mask.ndim == 2:
+            mask = mask.unsqueeze(0)
+
+        valid_mask = (mask > threshold).to(mask.dtype)
+        if float(valid_mask.max()) <= 0.0:
+            return (None, None)
+
+        img = valid_mask.unsqueeze(-1).repeat(1, 1, 1, 3).clamp(0.0, 1.0)
+        out_mask = valid_mask.clamp(0.0, 1.0)
+        return (img, out_mask)
+
 class isMaskEmptyThreshold:
     @classmethod
     def INPUT_TYPES(s):
         return {
             "required": {
                 "mask": ("MASK",),
-            },
-            "optional": {
                 "threshold": ("FLOAT", {"default": 0.01, "min": 0.0, "max": 1.0, "step": 0.01, "round": False}),
             }
         }
