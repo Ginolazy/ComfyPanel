@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.5] - 2026-12-14
+
+ComfyPanel v2.6.5
+
+• GPT Image 2.6 & ModelZoo UX Improvements:
+  - Added automatic Alpha PNG mask injection and hidden redundant `Mask`/`Markup` slots for `gpt-image-2.5` / `2.6` (`flare` / `sunburst`).
+  - Enabled BizyAir ModelZoo real-time pricing based on loaded media counts (image/video/audio/PDF) and allowed running without media when inputs are optional.
+  - Cleared cached node media when removing reference slots (`-`) and auto-expanded migrated slots when switching apps.
+
+• GPT Image 2.6 与 ModelZoo 体验优化：
+  - 为 `gpt-image-2.5` / `2.6`（`flare` / `sunburst`）接入选区自动 Alpha PNG 遮罩提交，并隐藏冗余的 `Mask`/`Markup` 槽位。
+  - 优化 BizyAir ModelZoo 按实际已加载媒体数量（图/视/音/PDF）实时计价，并放开非必填媒体槽位的空图运行限制。
+  - 优化参考图槽位体验：移除槽位（`-`）时同步清理缓存，切换 App 迁移媒体时自动展开对应槽位。
+
 ## [2.6.4] - 2026-12-14
 
 ComfyPanel v2.6.4
