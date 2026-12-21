@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.6] - 2026-12-21
+
+ComfyPanel v2.6.6
+
+• RunningHub ModelZoo Fix:
+  - Fixed empty model list when switching categories.
+  - Prioritized Turbo Bar local proxy over ComfyUI to avoid connection errors when ComfyUI is not running.
+
+• Smart-Loader Clear & Deselect Fix:
+  - Added `Clear` option in `Load` menu and unified thumbnail strip reset when clearing or deselecting `Canvas`/`Layer`.
+
+• RunningHub ModelZoo 修复：
+  - 修复切换分类时模型列表为空的问题。
+  - 本地代理优先使用 Turbo Bar，未启动 ComfyUI 时不再触发连接报错。
+
+• Smart-Loader 清理与取消取图同步：
+  - 在 `Load` 菜单新增 `Clear` 选项，并统一清理/取消 `Canvas`/`Layer` 取图时的缩略图条重置。
+
 ## [2.6.5] - 2026-12-14
 
 ComfyPanel v2.6.5
