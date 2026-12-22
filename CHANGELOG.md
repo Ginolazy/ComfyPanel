@@ -13,12 +13,18 @@ ComfyPanel v2.6.6
 • Smart-Loader Clear & Deselect Fix:
   - Added `Clear` option in `Load` menu and unified thumbnail strip reset when clearing or deselecting `Canvas`/`Layer`.
 
+• ModelZoo Category Filtering:
+  - Switched BizyAir and RunningHub categories to server-side `image` filtering and removed redundant local filters.
+
 • RunningHub ModelZoo 修复：
   - 修复切换分类时模型列表为空的问题。
   - 本地代理优先使用 Turbo Bar，未启动 ComfyUI 时不再触发连接报错。
 
 • Smart-Loader 清理与取消取图同步：
   - 在 `Load` 菜单新增 `Clear` 选项，并统一清理/取消 `Canvas`/`Layer` 取图时的缩略图条重置。
+
+• ModelZoo 分类源头过滤：
+  - BizyAir 与 RunningHub 分类改为服务端按 `image` 过滤，并清理本地冗余过滤逻辑。
 
 ## [2.6.5] - 2026-12-14
 
