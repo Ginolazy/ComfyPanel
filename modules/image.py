@@ -1043,6 +1043,7 @@ class ImageMask_Align:
             },
             "optional": {
                 "mask": ("MASK",),
+                "pad_mode": (["black", "white", "edge", "mirror"], {"default": "black"}),
             }
         }
 
@@ -1051,7 +1052,7 @@ class ImageMask_Align:
     FUNCTION = "align"
     CATEGORY = "ComfyPanel/Process & Restore"
 
-    def align(self, image, round_to_multiple, mask=None):
+    def align(self, image, round_to_multiple, mask=None, pad_mode="black"):
         batch_size, orig_h, orig_w, _ = image.shape
         multiple = int(round_to_multiple)
 
@@ -1066,10 +1067,20 @@ class ImageMask_Align:
             return (image, out_mask, align_data)
 
         pad_l = (target_w - orig_w) // 2
+        pad_r = target_w - orig_w - pad_l
         pad_t = (target_h - orig_h) // 2
+        pad_b = target_h - orig_h - pad_t
 
-        padded_image = torch.zeros((batch_size, target_h, target_w, 3), dtype=image.dtype, device=image.device)
-        padded_image[:, pad_t:pad_t + orig_h, pad_l:pad_l + orig_w, :3] = image[:, :, :, :3]
+        rgb = image[:, :, :, :3]
+        if pad_mode == "black":
+            padded_image = torch.zeros((batch_size, target_h, target_w, 3), dtype=image.dtype, device=image.device)
+            padded_image[:, pad_t:pad_t + orig_h, pad_l:pad_l + orig_w, :] = rgb
+        elif pad_mode == "white":
+            padded_image = torch.ones((batch_size, target_h, target_w, 3), dtype=image.dtype, device=image.device)
+            padded_image[:, pad_t:pad_t + orig_h, pad_l:pad_l + orig_w, :] = rgb
+        else:
+            mode = "replicate" if pad_mode == "edge" else "reflect"
+            padded_image = F.pad(rgb.permute(0, 3, 1, 2), (pad_l, pad_r, pad_t, pad_b), mode=mode).permute(0, 2, 3, 1)
 
         if has_mask:
             padded_mask = torch.zeros((batch_size, target_h, target_w), dtype=torch.float32, device=image.device)
