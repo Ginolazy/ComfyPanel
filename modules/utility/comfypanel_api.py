@@ -234,6 +234,8 @@ async def list_input_files(request):
         if os.path.exists(input_dir):
             for entry in os.scandir(input_dir):
                 if entry.is_file() and entry.path not in seen_paths:
+                    if entry.name.lower().startswith("clipspace"):
+                        continue
                     ext = os.path.splitext(entry.name)[1].lower()
                     if ext in ALLOWED_MEDIA_EXTS:
                         seen_paths.add(entry.path)

@@ -13,6 +13,7 @@ import requests
 import time
 import torch
 import urllib.parse
+import urllib.request
 import uuid
 import wave
 import aiohttp
@@ -206,14 +207,20 @@ async def get_rh_webapp_config(request):
 
 _CDN_DEFAULT_APPS_URL = "https://cdn.jsdelivr.net/gh/Ginolazy/ComfyPanel-defaults@main/default_apps.json"
 
+def _get_system_proxy(url):
+    proxies = urllib.request.getproxies()
+    scheme = urllib.parse.urlparse(url).scheme or "https"
+    proxy = proxies.get(scheme) or proxies.get("http") or proxies.get("all")
+    return proxy if proxy and proxy.startswith(("http://", "https://")) else None
+
 @PromptServer.instance.routes.get("/rh_webapp/default_app_list")
 async def get_rh_default_app_list(request):
     try:
         _, base_url = get_rh_config()
         is_international = "runninghub.ai" in base_url
 
-        async with aiohttp.ClientSession() as session:
-            async with session.get(_CDN_DEFAULT_APPS_URL, timeout=aiohttp.ClientTimeout(total=10)) as resp:
+        async with aiohttp.ClientSession(trust_env=True) as session:
+            async with session.get(_CDN_DEFAULT_APPS_URL, proxy=_get_system_proxy(_CDN_DEFAULT_APPS_URL), timeout=aiohttp.ClientTimeout(total=10)) as resp:
                 data = await resp.json(content_type=None)
 
         default_apps = []
@@ -252,8 +259,8 @@ async def runninghub_webapp_detail(request):
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
 
-        async with aiohttp.ClientSession() as session:
-            async with session.post(url, json={"webappId": str(webapp_id)}, headers=headers, timeout=aiohttp.ClientTimeout(total=15)) as resp:
+        async with aiohttp.ClientSession(trust_env=True) as session:
+            async with session.post(url, json={"webappId": str(webapp_id)}, headers=headers, proxy=_get_system_proxy(url), timeout=aiohttp.ClientTimeout(total=15)) as resp:
                 result = await resp.json()
                 return web.json_response(result, status=resp.status)
     except Exception as e:
@@ -1022,11 +1029,11 @@ async def _upload_local_file_to_rh(filename: str, base_url: str, api_key: str):
         if api_key:
             headers["Authorization"] = f"Bearer {api_key}"
 
-        async with aiohttp.ClientSession() as session:
+        async with aiohttp.ClientSession(trust_env=True) as session:
             with open(file_path, "rb") as f:
                 form = aiohttp.FormData()
                 form.add_field("file", f, filename=filename)
-                async with session.post(url, data=form, headers=headers) as resp:
+                async with session.post(url, data=form, headers=headers, proxy=_get_system_proxy(url)) as resp:
                     res_json = await resp.json()
                     if res_json.get("code") == 0 and "data" in res_json:
                         cloud_fn = res_json["data"].get("fileName")
