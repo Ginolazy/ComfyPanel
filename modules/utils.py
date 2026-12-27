@@ -691,7 +691,10 @@ class isMask:
                         "round": False,
                     },
                 ),
-            }
+            },
+            "optional": {
+                "invert_mask": ("BOOLEAN", {"default": False}),
+            },
         }
 
     RETURN_TYPES = ("IMAGE", "IMAGE", "MASK")
@@ -703,7 +706,7 @@ class isMask:
         "Outputs None when the mask is empty or below threshold (such as Load Image's default 64x64 blank mask)"
     )
 
-    def convert(self, mask, threshold=0.01):
+    def convert(self, mask, threshold=0.01, invert_mask=False):
         if mask is None or mask.numel() == 0:
             return (None, None, None)
 
@@ -715,6 +718,8 @@ class isMask:
             return (None, None, None)
 
         mask_clamped = valid_mask.clamp(0.0, 1.0)
+        if invert_mask:
+            mask_clamped = 1.0 - mask_clamped
 
         img_rgb = mask_clamped.unsqueeze(-1).repeat(1, 1, 1, 3)
 
