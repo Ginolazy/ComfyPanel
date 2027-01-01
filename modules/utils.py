@@ -713,18 +713,21 @@ class isMask:
         if mask.ndim == 2:
             mask = mask.unsqueeze(0)
 
-        valid_mask = (mask > threshold).to(mask.dtype)
-        if float(valid_mask.max()) <= 0.0:
+        if float(mask.max()) <= threshold:
             return (None, None, None)
 
-        mask_clamped = valid_mask.clamp(0.0, 1.0)
+        mask_clamped = mask.clamp(0.0, 1.0)
         if invert_mask:
             mask_clamped = 1.0 - mask_clamped
 
-        img_rgb = mask_clamped.unsqueeze(-1).repeat(1, 1, 1, 3)
+        alpha = 1.0 - mask_clamped
+        a_min = alpha.amin()
+        a_max = alpha.amax()
+        if float(a_max - a_min) > 0.0:
+            alpha = (alpha - a_min) / (a_max - a_min)
 
-        alpha = (1.0 - mask_clamped).unsqueeze(-1)
-        img_rgba = torch.cat([img_rgb, alpha], dim=-1)
+        img_rgb = (1.0 - alpha).unsqueeze(-1).repeat(1, 1, 1, 3)
+        img_rgba = torch.cat([torch.zeros_like(img_rgb), alpha.unsqueeze(-1)], dim=-1)
 
         return (img_rgb, img_rgba, mask_clamped)
 

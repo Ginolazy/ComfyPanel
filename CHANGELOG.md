@@ -2,6 +2,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.7] - 2027-01-01
+
+ComfyPanel v2.6.7
+
+• `isMask` Node (`ComfyPanel/Utils`):
+  - Converts a `MASK` to `(RGB) IMAGE`, `(RGBA) IMAGE`, and `MASK` when valid pixels exceed `threshold`, otherwise outputs `None`.
+  - Preserves original mask grayscale and feathering (`threshold` is used only for emptiness detection).
+  - Added `invert_mask` toggle (default `false`) to invert all three outputs after emptiness detection.
+
+• `ImageMask_Align` Node:
+  - Added `pad_mode` widget (`black`, `white`, `edge`, `mirror`, default `black`) for padding expanded regions.
+
+• Auto Mask Format & Slot Fixes:
+  - Enforced PNG format for `gpt-image-2.5`/`2.6` when an active selection is present, and restored `Mask` slot hiding for Nano Banana 3 in ModelZoo.
+
+• `isMask` 节点（`ComfyPanel/Utils`）：
+  - 有效像素超过 `threshold` 时输出 `(RGB) IMAGE`、`(RGBA) IMAGE` 和 `MASK`，否则输出 `None`。
+  - 保留原始遮罩灰度与羽化边缘（`threshold` 仅用于空遮罩判断）。
+  - 新增 `invert_mask` 开关（默认 `false`），在空遮罩判断后同步反转三路输出。
+
+• `ImageMask_Align` 节点：
+  - 新增 `pad_mode` 模式小部件（`black` / `white` / `edge` / `mirror`，默认 `black`），支持自定义扩展区域填充方式。
+
+• 自动遮罩格式与槽位修复：
+  - 修复 `gpt-image-2.5`/`2.6` 有选区时自动对齐 PNG 格式，并恢复 ModelZoo 中 Nano Banana 3 的 `Mask` 槽位隐藏。
+
 ## [2.6.6] - 2026-12-21
 
 ComfyPanel v2.6.6
