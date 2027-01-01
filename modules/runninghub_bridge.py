@@ -254,21 +254,15 @@ async def runninghub_webapp_detail(request):
         if not clean_base.startswith("http"):
             clean_base = "https://www.runninghub.cn"
 
+        url = f"{clean_base}/api/webapp/detail"
+        headers = {"Content-Type": "application/json"}
+        if api_key:
+            headers["Authorization"] = f"Bearer {api_key}"
+
         async with aiohttp.ClientSession(trust_env=True) as session:
-            url = f"{clean_base}/api/webapp/detail"
-            headers = {"Content-Type": "application/json"}
             async with session.post(url, json={"webappId": str(webapp_id)}, headers=headers, proxy=_get_system_proxy(url), timeout=aiohttp.ClientTimeout(total=15)) as resp:
                 result = await resp.json()
-                status = resp.status
-
-            if result.get("code") == 412 and api_key:
-                url = f"{clean_base}/api/webapp/apiCallDemo"
-                params = {"apiKey": api_key, "webappId": str(webapp_id)}
-                async with session.get(url, params=params, proxy=_get_system_proxy(url), timeout=aiohttp.ClientTimeout(total=15)) as resp:
-                    result = await resp.json()
-                    status = resp.status
-
-            return web.json_response(result, status=status)
+                return web.json_response(result, status=resp.status)
     except Exception as e:
         logging.error(f"[RHWebApp] webapp_detail error: {e}")
         return web.json_response({"code": -1, "msg": str(e)}, status=500)

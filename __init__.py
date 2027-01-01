@@ -18,7 +18,6 @@ NODE_CLASS_MAPPINGS = {
     "AnyPreview": None,
     "AnyPreviewPause": None,
     "AutoMute": None,
-    "isMask": None,
     "isMaskEmptyThreshold": None,
     "MakeAnyList": None,
     "PrimitivePlus": None,

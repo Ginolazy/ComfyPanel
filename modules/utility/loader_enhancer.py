@@ -2,13 +2,11 @@ import inspect
 import folder_paths
 import nodes
 
-NONE_VAL = "None"
-
 orig_filter = folder_paths.filter_files_content_types
-folder_paths.filter_files_content_types = lambda files, types: [NONE_VAL] + [f for f in orig_filter(files, types) if f != NONE_VAL]
+folder_paths.filter_files_content_types = lambda files, types: ["none"] + [f for f in orig_filter(files, types) if f != "none"]
 
 orig_exists = folder_paths.exists_annotated_filepath
-folder_paths.exists_annotated_filepath = lambda name: True if name == NONE_VAL else orig_exists(name)
+folder_paths.exists_annotated_filepath = lambda name: True if name == "none" else orig_exists(name)
 
 def _patch_method(cls, name, null_value_fn):
     attr = inspect.getattr_static(cls, name, None)
@@ -19,13 +17,13 @@ def _patch_method(cls, name, null_value_fn):
 
     if is_cm:
         def patched(cls_, *args, **kwargs):
-            if NONE_VAL in args or NONE_VAL in kwargs.values():
+            if "none" in args or "none" in kwargs.values():
                 return null_value_fn()
             return orig_fn(cls_, *args, **kwargs)
         setattr(cls, name, classmethod(patched))
     else:
         def patched(*args, **kwargs):
-            if NONE_VAL in args or NONE_VAL in kwargs.values():
+            if "none" in args or "none" in kwargs.values():
                 return null_value_fn()
             return orig_fn(*args, **kwargs)
         setattr(cls, name, patched)
@@ -52,10 +50,10 @@ def _patch_node(cls):
     if is_v3:
         from comfy_api.latest import io
         _patch_method(cls, exec_name, lambda: io.NodeOutput(*(None for _ in range(count))))
-        _patch_method(cls, "fingerprint_inputs", lambda: NONE_VAL)
+        _patch_method(cls, "fingerprint_inputs", lambda: "none")
     else:
         _patch_method(cls, exec_name, lambda: tuple(None for _ in range(count)))
-        _patch_method(cls, "IS_CHANGED", lambda: NONE_VAL)
+        _patch_method(cls, "IS_CHANGED", lambda: "none")
 
 for name, cls in list(nodes.NODE_CLASS_MAPPINGS.items()):
     if name.startswith("Load"):
